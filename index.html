@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Agentic Runtime Governance Reference Architecture</title>
+    <meta name="description" content="A vendor-neutral reference architecture for event-driven governance of tool-using agents.">
+    <link rel="stylesheet" href="assets/css/site.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="index.html" aria-label="RefArchs home">
+          <span class="brand-mark">RA</span>
+          <span>RefArchs</span>
+        </a>
+        <nav class="topnav" aria-label="Primary navigation">
+          <a href="index.html">Overview</a>
+          <a href="reference-architecture.html">Architecture</a>
+          <a href="reference-architecture.md">Markdown source</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="Page navigation">
+        <p class="sidebar-title">Reference Architecture</p>
+        <a href="#overview">Overview</a>
+        <a href="#diagram">Architecture Diagram</a>
+        <a href="#principles">Design Principles</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#next">Next Steps</a>
+      </aside>
+
+      <main class="content">
+        <section class="hero" id="overview">
+          <div class="hero-inner">
+            <div>
+              <p class="eyebrow">Vendor-neutral reference architecture</p>
+              <h1>Agentic Runtime Governance</h1>
+              <p class="lead">An event-driven control plane for governing consequential actions from tool-using agents without turning every agent into its own policy engine, approval workflow, and audit boundary.</p>
+              <div class="hero-actions">
+                <a class="button" href="reference-architecture.html">Open architecture</a>
+                <a class="button secondary" href="reference-architecture.md">View markdown</a>
+              </div>
+            </div>
+
+            <div class="architecture-frame" aria-label="High-level agentic runtime governance flow">
+              <div class="architecture-title">
+                <span>Runtime action governance</span>
+                <span>Event-driven</span>
+              </div>
+              <div class="architecture-diagram">
+                <div class="zone">
+                  <div class="zone-label">Agent Runtime</div>
+                  <div class="node agent">
+                    <strong>Agents and Tool Calls</strong>
+                    <span>Plan work, choose tools, and publish action-intent events before consequential execution.</span>
+                  </div>
+                  <div class="flow">Intent Event</div>
+                  <div class="node">
+                    <strong>Runtime Adapter</strong>
+                    <span>Maps runtime-specific requests into semantic actor, action, resource, and context fields.</span>
+                  </div>
+                </div>
+
+                <div class="zone">
+                  <div class="zone-label">Governance Layer</div>
+                  <div class="node policy">
+                    <strong>Action Events Fabric</strong>
+                    <span>Correlates requests, policy decisions, approval state, and downstream outcomes.</span>
+                  </div>
+                  <div class="node policy">
+                    <strong>Policy Engine</strong>
+                    <span>Evaluates action, resource, environment, risk, effects, and approval requirements.</span>
+                  </div>
+                  <div class="node audit">
+                    <strong>Approval Lifecycle</strong>
+                    <span>Routes human decisions, expiry, timeout, audit evidence, and decision publication.</span>
+                  </div>
+                </div>
+
+                <div class="zone">
+                  <div class="zone-label">Decision Events</div>
+                  <div class="decision-stack">
+                    <div class="decision allow">auto-approved</div>
+                    <div class="decision block">auto-denied</div>
+                    <div class="decision review">hitl-waiting</div>
+                    <div class="decision allow">hitl-approved</div>
+                    <div class="decision block">hitl-denied</div>
+                    <div class="decision block">timeout</div>
+                  </div>
+                  <div class="flow">Resume or Cancel</div>
+                  <div class="node audit">
+                    <strong>Tool/API Boundary</strong>
+                    <span>Executes approved operations, preserves native authorization, and records operation-specific results.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="meta-strip" aria-label="Architecture metadata">
+            <div class="meta-item">
+              <span class="meta-label">Pattern</span>
+              <span class="meta-value">Runtime action governance</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Integration</span>
+              <span class="meta-value">Runtime and vendor agnostic</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Status</span>
+              <span class="meta-value">Reference architecture draft</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="diagram">
+          <h2>Architecture Focus</h2>
+          <p>This reference model describes the control plane around agent runtimes. Agents emit action intent, governance services evaluate policy and approval requirements, and decision events determine whether a gated action resumes, is denied, or expires.</p>
+          <div class="grid three">
+            <article class="panel">
+              <div class="panel-header">Action Intent</div>
+              <div class="panel-body">
+                <p>Describe the proposed action before execution using actor, action, resource, context, and metadata.</p>
+                <div class="tag-row">
+                  <span class="tag">actor</span>
+                  <span class="tag">action</span>
+                  <span class="tag">resource</span>
+                  <span class="tag">context</span>
+                </div>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-header">Policy and Approval</div>
+              <div class="panel-body">
+                <p>Centralize policy evaluation and human-in-the-loop workflows outside agent code.</p>
+                <div class="tag-row">
+                  <span class="tag">allow</span>
+                  <span class="tag">deny</span>
+                  <span class="tag">review</span>
+                  <span class="tag">timeout</span>
+                </div>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="panel-header">Audit and Correlation</div>
+              <div class="panel-body">
+                <p>Connect action requests, decisions, traces, approvals, tool outcomes, and policy versions.</p>
+                <div class="tag-row">
+                  <span class="tag">run id</span>
+                  <span class="tag">trace id</span>
+                  <span class="tag">policy version</span>
+                  <span class="tag">evidence</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section soft" id="principles">
+          <h2>Design Principles</h2>
+          <div class="grid two">
+            <div class="callout">Function schemas tell agents how to call tools. Runtime governance tells systems whether those actions should happen.</div>
+            <div class="callout">The gated action can pause without forcing the entire agent runtime to stop useful, safe work.</div>
+          </div>
+        </section>
+
+        <section class="section" id="capabilities">
+          <h2>Core Capabilities</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Capability</th>
+                  <th>Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Action intent capture</td>
+                  <td>Represents what the agent is trying to do before execution.</td>
+                </tr>
+                <tr>
+                  <td>Policy evaluation</td>
+                  <td>Decides whether an action is allowed, denied, or requires review.</td>
+                </tr>
+                <tr>
+                  <td>Human approval lifecycle</td>
+                  <td>Routes, records, expires, and resolves approval requests.</td>
+                </tr>
+                <tr>
+                  <td>Tool effects metadata</td>
+                  <td>Describes side effects, risk, reversibility, and retry safety.</td>
+                </tr>
+                <tr>
+                  <td>Non-blocking resume</td>
+                  <td>Lets agents continue safe work while gated actions wait.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section soft" id="next">
+          <h2>Use This Pattern When</h2>
+          <div class="grid three">
+            <article class="panel">
+              <div class="panel-header">Agents affect real systems</div>
+              <div class="panel-body">Repositories, cloud resources, production workflows, customer data, tickets, messages, files, and money.</div>
+            </article>
+            <article class="panel">
+              <div class="panel-header">Approval cannot live in prompts</div>
+              <div class="panel-body">Policy, review, and audit need a durable layer outside the agent's reasoning loop.</div>
+            </article>
+            <article class="panel">
+              <div class="panel-header">Runtime portability matters</div>
+              <div class="panel-body">The same governance model should apply across frameworks, tools, and execution environments.</div>
+            </article>
+          </div>
+        </section>
+
+        <footer class="footer">
+          <span>RefArchs: reference architectures and design patterns for agentic systems.</span>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

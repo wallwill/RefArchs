@@ -1,0 +1,8 @@
+title: RefArchs
+description: Reference architectures and design patterns for agentic systems.
+url: ""
+baseurl: ""
+markdown: kramdown
+theme: null
+exclude:
+  - .gitignore
