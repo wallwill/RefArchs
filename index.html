@@ -23,208 +23,161 @@
     </header>
 
     <div class="layout">
-      <aside class="sidebar" aria-label="Page navigation">
-        <p class="sidebar-title">Reference Architecture</p>
+      <aside class="sidebar" aria-label="Table of contents">
+        <p class="sidebar-title">Table of contents</p>
         <a href="#overview">Overview</a>
-        <a href="#diagram">Architecture Diagram</a>
-        <a href="#principles">Design Principles</a>
-        <a href="#capabilities">Capabilities</a>
-        <a href="#next">Next Steps</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#data-flow">Data flow</a>
+        <a href="#components">Components</a>
+        <a href="#scenario">Scenario details</a>
+        <a href="#next-steps">Next steps</a>
       </aside>
 
       <main class="content">
-        <section class="hero" id="overview">
-          <div class="hero-inner">
-            <div>
-              <p class="eyebrow">Vendor-neutral reference architecture</p>
-              <h1>Agentic Runtime Governance</h1>
-              <p class="lead">An event-driven control plane for governing consequential actions from tool-using agents without turning every agent into its own policy engine, approval workflow, and audit boundary.</p>
-              <div class="hero-actions">
-                <a class="button" href="reference-architecture.html">Open architecture</a>
-                <a class="button secondary" href="reference-architecture.md">View markdown</a>
+        <header class="article-header" id="overview">
+          <p class="eyebrow">Reference architecture</p>
+          <h1>Agentic Runtime Governance</h1>
+          <p class="lead">This reference architecture describes an event-driven governance layer for tool-using agents. Agents publish action-intent events before consequential operations. A runtime governance layer evaluates policy, manages approval, records evidence, and emits decision events that agents and tools can act on.</p>
+          <dl class="metadata">
+            <dt>Status</dt>
+            <dd>Draft</dd>
+            <dt>Scope</dt>
+            <dd>Vendor-neutral agent runtime governance</dd>
+            <dt>Pattern</dt>
+            <dd>Event-driven action intent and decision events</dd>
+          </dl>
+        </header>
+
+        <nav class="toc-inline" aria-label="In this article">
+          <h2>In this article</h2>
+          <ul>
+            <li><a href="#architecture">Architecture</a></li>
+            <li><a href="#data-flow">Data flow</a></li>
+            <li><a href="#components">Components</a></li>
+            <li><a href="#scenario">Scenario details</a></li>
+            <li><a href="#next-steps">Next steps</a></li>
+          </ul>
+        </nav>
+
+        <h2 id="architecture">Architecture</h2>
+        <p>The architecture separates agent execution from runtime governance. The agent remains responsible for planning and task execution. The governance layer owns policy evaluation, approval lifecycle, decision publication, audit evidence, and correlation.</p>
+
+        <div class="architecture-diagram" role="img" aria-label="Agent runtime publishes action intent to governance layer, which emits decision events back to the runtime and tool boundary.">
+          <div class="diagram-row">
+            <div class="diagram-stack">
+              <div class="diagram-box">
+                <strong>Agent runtime</strong>
+                <span>Plans work, selects tools, and publishes action-intent events.</span>
+              </div>
+              <div class="diagram-box">
+                <strong>Runtime adapter</strong>
+                <span>Maps runtime-specific tool requests to semantic action fields.</span>
               </div>
             </div>
-
-            <div class="architecture-frame" aria-label="High-level agentic runtime governance flow">
-              <div class="architecture-title">
-                <span>Runtime action governance</span>
-                <span>Event-driven</span>
+            <div class="diagram-arrow">→</div>
+            <div class="diagram-stack">
+              <div class="diagram-box">
+                <strong>Action events fabric</strong>
+                <span>Correlates action intent, policy decisions, approvals, and outcomes.</span>
               </div>
-              <div class="architecture-diagram">
-                <div class="zone">
-                  <div class="zone-label">Agent Runtime</div>
-                  <div class="node agent">
-                    <strong>Agents and Tool Calls</strong>
-                    <span>Plan work, choose tools, and publish action-intent events before consequential execution.</span>
-                  </div>
-                  <div class="flow">Intent Event</div>
-                  <div class="node">
-                    <strong>Runtime Adapter</strong>
-                    <span>Maps runtime-specific requests into semantic actor, action, resource, and context fields.</span>
-                  </div>
-                </div>
-
-                <div class="zone">
-                  <div class="zone-label">Governance Layer</div>
-                  <div class="node policy">
-                    <strong>Action Events Fabric</strong>
-                    <span>Correlates requests, policy decisions, approval state, and downstream outcomes.</span>
-                  </div>
-                  <div class="node policy">
-                    <strong>Policy Engine</strong>
-                    <span>Evaluates action, resource, environment, risk, effects, and approval requirements.</span>
-                  </div>
-                  <div class="node audit">
-                    <strong>Approval Lifecycle</strong>
-                    <span>Routes human decisions, expiry, timeout, audit evidence, and decision publication.</span>
-                  </div>
-                </div>
-
-                <div class="zone">
-                  <div class="zone-label">Decision Events</div>
-                  <div class="decision-stack">
-                    <div class="decision allow">auto-approved</div>
-                    <div class="decision block">auto-denied</div>
-                    <div class="decision review">hitl-waiting</div>
-                    <div class="decision allow">hitl-approved</div>
-                    <div class="decision block">hitl-denied</div>
-                    <div class="decision block">timeout</div>
-                  </div>
-                  <div class="flow">Resume or Cancel</div>
-                  <div class="node audit">
-                    <strong>Tool/API Boundary</strong>
-                    <span>Executes approved operations, preserves native authorization, and records operation-specific results.</span>
-                  </div>
-                </div>
+              <div class="diagram-box">
+                <strong>Policy and approval</strong>
+                <span>Evaluates risk and routes human-in-the-loop decisions when required.</span>
+              </div>
+            </div>
+            <div class="diagram-arrow">→</div>
+            <div class="diagram-stack">
+              <div class="diagram-box">
+                <strong>Decision events</strong>
+                <span>Allow, deny, wait for review, approve, expire, or time out the action.</span>
+              </div>
+              <div class="diagram-box">
+                <strong>Tool/API boundary</strong>
+                <span>Executes approved operations and preserves service-specific authorization.</span>
               </div>
             </div>
           </div>
+        </div>
+        <p class="caption">Figure 1. Event-driven governance layer around agent runtime actions.</p>
 
-          <div class="meta-strip" aria-label="Architecture metadata">
-            <div class="meta-item">
-              <span class="meta-label">Pattern</span>
-              <span class="meta-value">Runtime action governance</span>
-            </div>
-            <div class="meta-item">
-              <span class="meta-label">Integration</span>
-              <span class="meta-value">Runtime and vendor agnostic</span>
-            </div>
-            <div class="meta-item">
-              <span class="meta-label">Status</span>
-              <span class="meta-value">Reference architecture draft</span>
-            </div>
-          </div>
-        </section>
+        <h2 id="data-flow">Data flow</h2>
+        <p>The following data flow corresponds to the previous diagram:</p>
+        <ol>
+          <li>The agent determines that a consequential action is needed, such as a repository push, deployment, data update, or external message.</li>
+          <li>The runtime adapter creates an action-intent event that describes the actor, action, resource, context, and correlation metadata.</li>
+          <li>The action events fabric sends the event to the governance layer.</li>
+          <li>The policy engine evaluates the request against policy, resource scope, environment, and tool effects.</li>
+          <li>The governance layer emits a decision event. The event can auto-approve, auto-deny, request human approval, expire, or time out.</li>
+          <li>The agent receives the decision event. It resumes approved actions, cancels denied actions, or continues safe work while waiting for review.</li>
+          <li>The tool or API boundary executes approved operations and records operation-specific results.</li>
+          <li>Audit evidence links the original request, decision, policy version, approver, and outcome.</li>
+        </ol>
 
-        <section class="section" id="diagram">
-          <h2>Architecture Focus</h2>
-          <p>This reference model describes the control plane around agent runtimes. Agents emit action intent, governance services evaluate policy and approval requirements, and decision events determine whether a gated action resumes, is denied, or expires.</p>
-          <div class="grid three">
-            <article class="panel">
-              <div class="panel-header">Action Intent</div>
-              <div class="panel-body">
-                <p>Describe the proposed action before execution using actor, action, resource, context, and metadata.</p>
-                <div class="tag-row">
-                  <span class="tag">actor</span>
-                  <span class="tag">action</span>
-                  <span class="tag">resource</span>
-                  <span class="tag">context</span>
-                </div>
-              </div>
-            </article>
-            <article class="panel">
-              <div class="panel-header">Policy and Approval</div>
-              <div class="panel-body">
-                <p>Centralize policy evaluation and human-in-the-loop workflows outside agent code.</p>
-                <div class="tag-row">
-                  <span class="tag">allow</span>
-                  <span class="tag">deny</span>
-                  <span class="tag">review</span>
-                  <span class="tag">timeout</span>
-                </div>
-              </div>
-            </article>
-            <article class="panel">
-              <div class="panel-header">Audit and Correlation</div>
-              <div class="panel-body">
-                <p>Connect action requests, decisions, traces, approvals, tool outcomes, and policy versions.</p>
-                <div class="tag-row">
-                  <span class="tag">run id</span>
-                  <span class="tag">trace id</span>
-                  <span class="tag">policy version</span>
-                  <span class="tag">evidence</span>
-                </div>
-              </div>
-            </article>
-          </div>
-        </section>
+        <h2 id="components">Components</h2>
+        <ul>
+          <li><strong>Agent runtime.</strong> Plans work, selects tools, and reacts to policy outcomes. The runtime can continue safe work while a gated action is waiting for a decision.</li>
+          <li><strong>Runtime adapter.</strong> Converts runtime-specific tool calls into a portable action-intent shape.</li>
+          <li><strong>Action events fabric.</strong> Publishes action-intent and decision events and provides correlation across the request lifecycle.</li>
+          <li><strong>Policy engine.</strong> Determines whether an action should be allowed, denied, or routed for review.</li>
+          <li><strong>Approval lifecycle.</strong> Routes human decisions, records approver evidence, and handles timeout and expiry behavior.</li>
+          <li><strong>Tool/API adapter.</strong> Maps governed actions to concrete tools and APIs while preserving service-native validation and authorization.</li>
+          <li><strong>Audit evidence store.</strong> Stores reconstructable evidence for requests, policies, decisions, approvals, and outcomes.</li>
+        </ul>
 
-        <section class="section soft" id="principles">
-          <h2>Design Principles</h2>
-          <div class="grid two">
-            <div class="callout">Function schemas tell agents how to call tools. Runtime governance tells systems whether those actions should happen.</div>
-            <div class="callout">The gated action can pause without forcing the entire agent runtime to stop useful, safe work.</div>
-          </div>
-        </section>
+        <h3>Decision event types</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>approval.auto-approved</code></td><td>The action is approved without human review.</td></tr>
+            <tr><td><code>approval.auto-denied</code></td><td>The action is denied by policy.</td></tr>
+            <tr><td><code>approval.hitl-waiting</code></td><td>The action requires a human decision.</td></tr>
+            <tr><td><code>approval.hitl-approved</code></td><td>A human approver approved the action.</td></tr>
+            <tr><td><code>approval.hitl-denied</code></td><td>A human approver denied the action.</td></tr>
+            <tr><td><code>approval.timeout</code></td><td>The approval process did not complete within the allowed time.</td></tr>
+            <tr><td><code>approval.expired</code></td><td>The approval request is no longer valid.</td></tr>
+          </tbody>
+        </table>
 
-        <section class="section" id="capabilities">
-          <h2>Core Capabilities</h2>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Capability</th>
-                  <th>Purpose</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Action intent capture</td>
-                  <td>Represents what the agent is trying to do before execution.</td>
-                </tr>
-                <tr>
-                  <td>Policy evaluation</td>
-                  <td>Decides whether an action is allowed, denied, or requires review.</td>
-                </tr>
-                <tr>
-                  <td>Human approval lifecycle</td>
-                  <td>Routes, records, expires, and resolves approval requests.</td>
-                </tr>
-                <tr>
-                  <td>Tool effects metadata</td>
-                  <td>Describes side effects, risk, reversibility, and retry safety.</td>
-                </tr>
-                <tr>
-                  <td>Non-blocking resume</td>
-                  <td>Lets agents continue safe work while gated actions wait.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <h2 id="scenario">Scenario details</h2>
+        <p>A release agent is asked to prepare and ship a service. The agent can inspect repository status, run tests, generate release notes, open a pull request, and prepare a deployment plan. It can't push to <code>main</code> or promote to production without approval.</p>
 
-        <section class="section soft" id="next">
-          <h2>Use This Pattern When</h2>
-          <div class="grid three">
-            <article class="panel">
-              <div class="panel-header">Agents affect real systems</div>
-              <div class="panel-body">Repositories, cloud resources, production workflows, customer data, tickets, messages, files, and money.</div>
-            </article>
-            <article class="panel">
-              <div class="panel-header">Approval cannot live in prompts</div>
-              <div class="panel-body">Policy, review, and audit need a durable layer outside the agent's reasoning loop.</div>
-            </article>
-            <article class="panel">
-              <div class="panel-header">Runtime portability matters</div>
-              <div class="panel-body">The same governance model should apply across frameworks, tools, and execution environments.</div>
-            </article>
-          </div>
-        </section>
+        <div class="note">
+          <span class="note-title">Design principle</span>
+          Function schemas tell agents how to call tools. Runtime governance tells systems whether those actions should happen.
+        </div>
+
+        <h3>Potential use cases</h3>
+        <ul>
+          <li>Coding agents that can mutate repositories or run shell commands.</li>
+          <li>Release agents that promote builds across environments.</li>
+          <li>Support agents that update customer records or send external messages.</li>
+          <li>Remediation agents that change cloud, Kubernetes, or production resources.</li>
+          <li>Internal automation that acts on behalf of users or scheduled workflows.</li>
+        </ul>
+
+        <h2 id="next-steps">Next steps</h2>
+        <ul>
+          <li><a href="reference-architecture.html">Read the detailed architecture article</a>.</li>
+          <li><a href="reference-architecture.md">Review the markdown source</a>.</li>
+        </ul>
 
         <footer class="footer">
           <span>RefArchs: reference architectures and design patterns for agentic systems.</span>
         </footer>
       </main>
+
+      <aside class="right-rail" aria-label="Related content">
+        <div class="right-rail-box">
+          <strong>Related content</strong>
+          <a href="reference-architecture.html">Detailed architecture</a>
+          <a href="reference-architecture.md">Markdown source</a>
+        </div>
+      </aside>
     </div>
   </body>
 </html>

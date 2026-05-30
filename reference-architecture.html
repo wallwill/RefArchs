@@ -23,100 +23,126 @@
     </header>
 
     <div class="layout">
-      <aside class="sidebar" aria-label="Page navigation">
-        <p class="sidebar-title">Architecture</p>
-        <a href="#thesis">Thesis</a>
-        <a href="#pattern">Pattern</a>
-        <a href="#payload">Payload Model</a>
-        <a href="#decisions">Decision Events</a>
-        <a href="#boundaries">Boundaries</a>
-        <a href="#effects">Tool Effects</a>
-        <a href="#scenario">Scenario</a>
+      <aside class="sidebar" aria-label="Table of contents">
+        <p class="sidebar-title">Table of contents</p>
+        <a href="#summary">Summary</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#data-flow">Data flow</a>
+        <a href="#components">Components</a>
+        <a href="#payload">Action-intent schema</a>
+        <a href="#considerations">Considerations</a>
+        <a href="#alternatives">Alternatives</a>
       </aside>
 
       <main class="content">
-        <section class="hero" id="thesis">
-          <div class="hero-inner">
-            <div>
-              <p class="eyebrow">Reference architecture draft</p>
-              <h1>Event-Driven Agentic Runtime Governance Layer</h1>
-              <p class="lead">A vendor-neutral pattern for governing tool-using agents without embedding approval, policy, and audit logic directly inside each agent implementation.</p>
-            </div>
-            <div class="architecture-frame">
-              <div class="architecture-title">
-                <span>Control plane responsibility</span>
-                <span>Before execution</span>
+        <header class="article-header" id="summary">
+          <p class="eyebrow">Reference architecture draft</p>
+          <h1>Event-driven agentic runtime governance layer</h1>
+          <p class="lead">This article describes a runtime control pattern for governing tool-using agents. The pattern externalizes policy evaluation, human approval, and audit evidence from the agent implementation.</p>
+          <dl class="metadata">
+            <dt>Applies to</dt>
+            <dd>Agent runtimes, tool gateways, automation systems, coding agents, release agents</dd>
+            <dt>Main concern</dt>
+            <dd>Approval and audit for consequential agent actions</dd>
+          </dl>
+        </header>
+
+        <nav class="toc-inline" aria-label="In this article">
+          <h2>In this article</h2>
+          <ul>
+            <li><a href="#architecture">Architecture</a></li>
+            <li><a href="#data-flow">Data flow</a></li>
+            <li><a href="#components">Components</a></li>
+            <li><a href="#payload">Action-intent schema</a></li>
+            <li><a href="#considerations">Considerations</a></li>
+            <li><a href="#alternatives">Alternatives</a></li>
+          </ul>
+        </nav>
+
+        <h2 id="architecture">Architecture</h2>
+        <p>Agents publish action-intent events before performing consequential actions. The governance layer evaluates policy and emits decision events. Depending on the decision, the action can be approved, denied, routed for human approval, expired, or timed out.</p>
+
+        <div class="architecture-diagram" role="img" aria-label="Architecture flow from agent runtime to governance layer to decision events and tool execution.">
+          <div class="diagram-row">
+            <div class="diagram-stack">
+              <div class="diagram-box">
+                <strong>Agent runtime</strong>
+                <span>Publishes action intent and receives decision events.</span>
               </div>
-              <div class="architecture-diagram">
-                <div class="zone">
-                  <div class="zone-label">Request</div>
-                  <div class="node agent">
-                    <strong>Agent Runtime</strong>
-                    <span>Publishes an action-intent event and pauses only the gated action.</span>
-                  </div>
-                  <div class="node">
-                    <strong>Safe Work</strong>
-                    <span>Collect context, run safe checks, prepare summaries, or wait on parallel approvals.</span>
-                  </div>
-                </div>
-                <div class="zone">
-                  <div class="zone-label">Govern</div>
-                  <div class="node policy">
-                    <strong>Policy Engine</strong>
-                    <span>Reasons over semantic action, resource, context, and tool effects.</span>
-                  </div>
-                  <div class="node audit">
-                    <strong>Audit Evidence</strong>
-                    <span>Records request, policy version, approver, decision, and operation outcome.</span>
-                  </div>
-                </div>
-                <div class="zone">
-                  <div class="zone-label">Decide</div>
-                  <div class="decision-stack">
-                    <div class="decision allow">allow</div>
-                    <div class="decision block">deny</div>
-                    <div class="decision review">review</div>
-                    <div class="decision block">expire</div>
-                  </div>
-                  <div class="node audit">
-                    <strong>Decision Event</strong>
-                    <span>Resumes, cancels, or times out the requested action by correlation id.</span>
-                  </div>
-                </div>
+              <div class="diagram-box">
+                <strong>Safe continuation</strong>
+                <span>Continues context gathering, checks, or unrelated workflow branches.</span>
+              </div>
+            </div>
+            <div class="diagram-arrow">→</div>
+            <div class="diagram-stack">
+              <div class="diagram-box">
+                <strong>Governance layer</strong>
+                <span>Evaluates policy, manages approval lifecycle, and records audit evidence.</span>
+              </div>
+              <div class="diagram-box">
+                <strong>Policy engine</strong>
+                <span>Reasons over actor, action, resource, context, and tool effects.</span>
+              </div>
+            </div>
+            <div class="diagram-arrow">→</div>
+            <div class="diagram-stack">
+              <div class="diagram-box">
+                <strong>Decision events</strong>
+                <span>Publishes allow, deny, review, timeout, or expiry decisions.</span>
+              </div>
+              <div class="diagram-box">
+                <strong>Tool/API layer</strong>
+                <span>Executes approved operations and handles API-specific errors.</span>
               </div>
             </div>
           </div>
-        </section>
+        </div>
+        <p class="caption">Figure 1. Runtime governance control plane for tool-using agents.</p>
 
-        <section class="section" id="pattern">
-          <h2>Pattern Summary</h2>
-          <p>Agents publish action-intent events to an external governance layer before performing consequential actions. The governance layer evaluates policy and emits decision events. Depending on the decision, the action may be auto-approved, auto-denied, routed for human approval, expired, or timed out.</p>
-          <div class="grid two">
-            <article class="panel">
-              <div class="panel-header">Agent Runtime</div>
-              <div class="panel-body">
-                <p>Publishes action intent, receives decision events, and handles allow, deny, timeout, or expiry outcomes.</p>
-              </div>
-            </article>
-            <article class="panel">
-              <div class="panel-header">Governance Layer</div>
-              <div class="panel-body">
-                <p>Evaluates policy, manages approval lifecycle, records evidence, and emits decision events.</p>
-              </div>
-            </article>
-          </div>
-        </section>
+        <h2 id="data-flow">Data flow</h2>
+        <ol>
+          <li>The agent identifies a consequential action, such as <code>git.push</code>, <code>github.merge_pr</code>, <code>kubernetes.apply</code>, or <code>deploy.promote</code>.</li>
+          <li>The runtime publishes an action-intent event that describes the requested action.</li>
+          <li>The governance layer evaluates policy for the actor, action, resource, context, and tool effects.</li>
+          <li>If the request requires review, the approval lifecycle records the pending decision and routes it to a human approver.</li>
+          <li>The governance layer emits a decision event with the same correlation ID as the original request.</li>
+          <li>The agent resumes an approved action, cancels a denied action, or handles timeout and expiry behavior.</li>
+          <li>The tool/API layer performs the approved operation and records the operation result.</li>
+        </ol>
 
-        <section class="section soft">
-          <h2>Why Non-Blocking Matters</h2>
-          <p>The gated action can pause while the agent continues safe work: collecting more context, running checks, preparing summaries, waiting for several approvals, or moving to a different branch of the workflow.</p>
-          <div class="callout">agent emits action intent -> gated action pauses -> agent continues where safe -> decision event resumes or cancels action</div>
-        </section>
+        <h2 id="components">Components</h2>
+        <h3>Agent runtime</h3>
+        <p>The agent runtime owns planning, task execution, tool selection, and handling decision outcomes. The runtime doesn't own policy evaluation or approval lifecycle state.</p>
 
-        <section class="section" id="payload">
-          <h2>Event Payload Model</h2>
-          <p>An action-intent event should describe the intended action in a way that policy, approval, audit, and downstream systems can understand.</p>
-          <pre class="code-block"><code>{
+        <h3>Governance layer</h3>
+        <p>The governance layer owns policy evaluation, human escalation, decision publication, timeout behavior, and audit evidence. It provides a consistent control point across agents and tools.</p>
+
+        <h3>Tool/API layer</h3>
+        <p>The tool/API layer owns actual execution, input validation, API-specific authorization, idempotency where supported, and operation-specific errors.</p>
+
+        <h3>Decision events</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Decision event</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>approval.auto-approved</code></td><td>Policy permits the action without human review.</td></tr>
+            <tr><td><code>approval.auto-denied</code></td><td>Policy blocks the action.</td></tr>
+            <tr><td><code>approval.hitl-waiting</code></td><td>The action is waiting for a human decision.</td></tr>
+            <tr><td><code>approval.hitl-approved</code></td><td>A human approved the action.</td></tr>
+            <tr><td><code>approval.hitl-denied</code></td><td>A human denied the action.</td></tr>
+            <tr><td><code>approval.timeout</code></td><td>The request didn't receive a decision in time.</td></tr>
+            <tr><td><code>approval.expired</code></td><td>The request is no longer valid.</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="payload">Action-intent schema</h2>
+        <p>An action-intent event should contain the minimum information needed for policy, approval, audit, and downstream execution.</p>
+        <pre><code>{
   "actor": {
     "type": "agent",
     "id": "release-agent"
@@ -141,64 +167,10 @@
     "timestamp": "2026-05-30T12:00:00Z"
   }
 }</code></pre>
-        </section>
 
-        <section class="section soft" id="decisions">
-          <h2>Decision Events</h2>
-          <div class="grid three">
-            <article class="panel">
-              <div class="panel-header">Automated</div>
-              <div class="panel-body">
-                <div class="tag-row">
-                  <span class="tag">approval.auto-approved</span>
-                  <span class="tag">approval.auto-denied</span>
-                </div>
-              </div>
-            </article>
-            <article class="panel">
-              <div class="panel-header">Human Review</div>
-              <div class="panel-body">
-                <div class="tag-row">
-                  <span class="tag">approval.hitl-waiting</span>
-                  <span class="tag">approval.hitl-approved</span>
-                  <span class="tag">approval.hitl-denied</span>
-                </div>
-              </div>
-            </article>
-            <article class="panel">
-              <div class="panel-header">Lifecycle</div>
-              <div class="panel-body">
-                <div class="tag-row">
-                  <span class="tag">approval.timeout</span>
-                  <span class="tag">approval.expired</span>
-                </div>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <section class="section" id="boundaries">
-          <h2>Responsibility Boundaries</h2>
-          <div class="grid three">
-            <article class="panel">
-              <div class="panel-header">Agent Owns</div>
-              <div class="panel-body">Planning, task execution, tool selection, reacting to approvals and denials, resuming or cancelling work, and explaining progress.</div>
-            </article>
-            <article class="panel">
-              <div class="panel-header">Governance Owns</div>
-              <div class="panel-body">Policy evaluation, approval lifecycle, human escalation, audit evidence, correlation, policy versioning, and expiry behavior.</div>
-            </article>
-            <article class="panel">
-              <div class="panel-header">Tool/API Owns</div>
-              <div class="panel-body">Execution, input validation, API-specific authorization, idempotency where supported, and operation-specific errors.</div>
-            </article>
-          </div>
-        </section>
-
-        <section class="section soft" id="effects">
-          <h2>Tool Effects</h2>
-          <p>Function and tool schemas usually describe how to call a tool. They do not always describe what the tool can do to the world. A tool effects layer lets policy reason over side effects, risk, reversibility, and retry safety.</p>
-          <pre class="code-block"><code>tool: github.merge_pr
+        <h3>Tool effects metadata</h3>
+        <p>Tool schemas describe how to call a tool. Tool effects metadata describes what the tool can do to the world.</p>
+        <pre><code>tool: github.merge_pr
 effects:
   - source_code_change
   - external_mutation
@@ -211,35 +183,45 @@ risk:
 controls:
   requires_approval_when:
     - repo in production_repositories</code></pre>
-        </section>
 
-        <section class="section" id="scenario">
-          <h2>Example Scenario</h2>
-          <p>A release agent can inspect repository status, run tests, generate release notes, open a pull request, and prepare a deployment plan. It cannot push to main or promote to production without approval.</p>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Step</th>
-                  <th>Flow</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td>1</td><td>Agent runs tests and prepares release notes.</td></tr>
-                <tr><td>2</td><td>Agent requests git.push to origin/main.</td></tr>
-                <tr><td>3</td><td>Governance evaluates policy and requires approval.</td></tr>
-                <tr><td>4</td><td>Agent receives approval.hitl-waiting and continues safe preparation work.</td></tr>
-                <tr><td>5</td><td>Human approves and the governance layer emits approval.hitl-approved.</td></tr>
-                <tr><td>6</td><td>Agent resumes the gated push and audit evidence records the outcome.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <h2 id="considerations">Considerations</h2>
+        <h3>Reliability</h3>
+        <ul>
+          <li>Design decision handling to be idempotent. Duplicate decision events shouldn't execute the same consequential action twice.</li>
+          <li>Use correlation IDs to reconnect requests, decisions, retries, and outcomes.</li>
+        </ul>
+
+        <h3>Security</h3>
+        <ul>
+          <li>Keep service-native authorization in place. Governance approval shouldn't replace API authorization, IAM, or RBAC.</li>
+          <li>Reason over semantic effects, not just tool names. Blocking <code>github.merge_pr</code> isn't enough if the agent can still run <code>git push origin main</code> through a shell.</li>
+        </ul>
+
+        <h3>Operational excellence</h3>
+        <ul>
+          <li>Record the policy version that produced each decision.</li>
+          <li>Define timeout and expiry behavior explicitly so pending approvals don't become ambiguous.</li>
+        </ul>
+
+        <h2 id="alternatives">Alternatives</h2>
+        <ul>
+          <li><strong>Embed policy in each agent.</strong> This approach can be simpler at first, but it spreads approval, audit, and compliance logic across implementations.</li>
+          <li><strong>Gate only at the API gateway.</strong> This approach protects endpoints, but it might not understand the agent's task, run context, or semantic side effects.</li>
+          <li><strong>Block the entire agent loop during review.</strong> This approach is easy to reason about, but it prevents safe parallel work and can reduce throughput.</li>
+        </ul>
 
         <footer class="footer">
-          <a href="reference-architecture.md">Read the markdown source</a>
+          <a href="index.html">Back to overview</a>
         </footer>
       </main>
+
+      <aside class="right-rail" aria-label="Related content">
+        <div class="right-rail-box">
+          <strong>Related content</strong>
+          <a href="index.html">Overview</a>
+          <a href="reference-architecture.md">Markdown source</a>
+        </div>
+      </aside>
     </div>
   </body>
 </html>
